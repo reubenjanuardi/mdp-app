@@ -20,11 +20,21 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-mdp}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env}
       POSTGRES_DB: ${POSTGRES_DB:-mdp}
-    # Hanya loopback host: akses eksternal (mis. Power BI EDM) lewat SSH tunnel, bukan internet.
+    # Port publik untuk Power BI EDM (IP mereka berubah, jadi tanpa allowlist).
+    # Dibatasi di pg_hba.conf: hanya role edm_ro lewat TLS; superuser ditolak dari luar.
+    command:
+      - postgres
+      - -c
+      - ssl=on
+      - -c
+      - ssl_cert_file=/certs/server.crt
+      - -c
+      - ssl_key_file=/certs/server.key
     ports:
-      - "127.0.0.1:5432:5432"
+      - "5432:5432"
     volumes:
       - mdp-pgdata:/var/lib/postgresql/data
+      - ./pg-certs:/certs:ro
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mdp} -d ${POSTGRES_DB:-mdp}" ]
       interval: 10s
