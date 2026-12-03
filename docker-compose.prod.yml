@@ -20,6 +20,9 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-mdp}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env}
       POSTGRES_DB: ${POSTGRES_DB:-mdp}
+    # Hanya loopback host: akses eksternal (mis. Power BI EDM) lewat SSH tunnel, bukan internet.
+    ports:
+      - "127.0.0.1:5432:5432"
     volumes:
       - mdp-pgdata:/var/lib/postgresql/data
     healthcheck:
